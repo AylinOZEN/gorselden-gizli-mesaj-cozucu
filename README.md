@@ -19,16 +19,15 @@ Bu sürümde görsel seçme ve önizleme özellikleri tamamlanmıştır. Mesaj �
 
 Geliştirme ortamında Python 3.14.3 kullanılmıştır. Bilgisayarda Python ve Tkinter desteği bulunmalıdır.
 
-Projeyi indirin, ZIP indirdiyseniz arşivden çıkarın ve proje klasöründe PowerShell açın. Aşağıdaki komutları sırayla çalıştırın:
+Projeyi indirin ve ZIP indirdiyseniz arşivden çıkarın. `app.py` ile `requirements.txt` dosyalarının birlikte bulunduğu klasörde PowerShell açın. Aşağıdaki komutları sırayla çalıştırın:
 
 ```powershell
-python -m venv .venv
+py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe app.py
 ```
 
-Python komutunun bulunamadığı durumda Python kurulumunu ve PATH ayarını kontrol edin. `.venv` klasörü her bilgisayarda yeniden oluşturulur.
-
+`py` komutu bulunamıyorsa Python 3.14 kurulumunu ve Windows komut ayarlarını kontrol edin. `.venv` klasörü her bilgisayarda yeniden oluşturulur.
 ## Kullanım
 
 1. Uygulama açıldığında **Görsel Seç** butonuna basın.
