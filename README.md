@@ -69,13 +69,7 @@ py -3.14 -m venv .venv
 - Desteklenen örnek PNG görselindeki mesajın sonuç alanında gösterilmesi
 - Kurulum komutlarının aynı bilgisayarda ayrı bir `.venv` ortamında çalıştırılması
 
-Örnek görselde beklenen mesaj:
-
-```text
-Merhaba! Bu mesaj Stegano ile hazirlandi.
-```
-
-Örnek kapak görseli bu proje için üretilmiş, mesaj bağımsız Stegano aracının varsayılan sıralı RGB düzeniyle gizlenmiştir. Referans araç: [Stegano](https://github.com/cedricbonhomme/Stegano)
+LSB çözümlemesi geliştirme sırasında yerel bir PNG görseliyle denenmiştir. Deneme görseli ikinci aşamanın dosyalarıyla birlikte paylaşılacaktır. Referans araç: [Stegano](https://github.com/cedricbonhomme/Stegano)
 
 ## Geliştirme aşamaları
 
