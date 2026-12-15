@@ -32,15 +32,17 @@ JPEG görseller önizlenebilir; bu aşamadaki LSB çözümleyicisi JPEG destekle
 
 ## Kurulum ve çalıştırma — Windows
 
-Geliştirme ortamında Python 3.14.3 kullanılmıştır. Bilgisayarda Python 3.14 ve Tkinter desteği bulunmalıdır. Python paketleri `requirements.txt` dosyasında listelenmiştir.
+Geliştirme ortamında Python 3.14.3 kullanılmıştır. Bilgisayarda Python 3.14 ve Tkinter desteği bulunmalıdır. Gerekli Python paketleri `requirements.txt` dosyasında listelenmiştir.
 
-Projeyi indirin ve ZIP indirdiyseniz arşivden çıkarın. `app.py`, `requirements.txt`, `cozumleyiciler` ve `varliklar` öğelerinin birlikte bulunduğu proje klasöründe PowerShell açın. Komutları ayrı satırlar halinde sırayla çalıştırın:
+Projeyi indirin ve ZIP indirdiyseniz arşivden çıkarın. `app.py` ile `requirements.txt` dosyalarının birlikte bulunduğu klasörde PowerShell açın. Aşağıdaki komutları ayrı satırlar halinde sırayla çalıştırın:
 
 ```powershell
 py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe app.py
 ```
+
+`py` komutu bulunamıyorsa Python 3.14 kurulumunu ve Windows komut ayarlarını kontrol edin. `.venv` klasörü her bilgisayarda yeniden oluşturulur ve GitHub'a yüklenmez.
 
 `py` komutu bulunamıyorsa Python 3.14 kurulumunu ve Windows komut ayarlarını kontrol edin. `.venv` klasörü her bilgisayarda yeniden oluşturulur ve GitHub'a yüklenmez.
 
