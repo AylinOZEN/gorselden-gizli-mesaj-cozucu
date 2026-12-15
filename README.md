@@ -54,17 +54,10 @@ py -3.14 -m venv .venv
 
 ## Dosyalar
 
-- `app.py`: Arayüz, görsel seçimi, önizleme, LSB çözümleyicisini çağırma ve sonucu gösterme.
-- `cozumleyiciler/__init__.py`: Çözümleyici paketinin başlangıç dosyası.
-- `cozumleyiciler/lsb.py`: Temel tek bit RGB LSB çözümleyicisi.
-- `varliklar/uygulama.png`: Başlık yanında kullanılan uygulama logosu.
-- `varliklar/uygulama.ico`: Windows pencere simgesi.
-- `ornekler/lsb_rgb.png`: Doğrulamada kullanılan örnek mesajlı PNG görseli.
+- `app.py`: Arayüz, görsel seçimi ve önizleme işlemleri.
 - `requirements.txt`: Python paketleri ve sürümleri.
 - `.gitignore`: Yerel ortam ve geçici dosyaların Git dışında tutulmasını sağlayan kurallar.
-- `README.md`: Projenin mevcut durumu, kurulumu ve kullanımı.
-
-`cozumleyiciler` ve `varliklar` klasörlerinin adları ve konumları korunmalıdır.
+- `README.md`: Projenin durumu, kurulumu ve kullanımı.
 
 ## Kontrol edilen durumlar
 
