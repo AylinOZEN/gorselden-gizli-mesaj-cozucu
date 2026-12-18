@@ -5,7 +5,8 @@ from tkinter import filedialog, messagebox
 from pathlib import Path
 from PIL import Image, ImageTk
 from cozumleyiciler.lsb import lsb_mesaj_coz
-
+from cozumleyiciler.pvd import pvd_mesaj_coz
+from cozumleyiciler.jsteg import jsteg_mesaj_coz
 
 ######## SEÇİLEN GÖRSELİN BİLGİLERİ ########
 
@@ -77,9 +78,9 @@ def sonucu_goster(metin):
     sonuc_alani.configure(state="disabled")
 
 
-######## LSB AYARLARINI GÜNCELLEME FONKSİYONU ########
+######## ÇÖZÜMLEME AYARLARINI GÜNCELLEME FONKSİYONU ########
 
-def lsb_ayari_degisti(secim):
+def ayar_degisti(secim=None):
     sonucu_goster("")
 
 ######## YÖNTEM DEĞİŞTİRME FONKSİYONU ########
@@ -121,14 +122,107 @@ def lsb_cozumle():
     else:
         sonucu_goster(mesaj)
 
+######## PVD ÇÖZÜMLEME FONKSİYONU ########
+
+def pvd_cozumle():
+    if secili_dosya_yolu is None:
+        messagebox.showwarning(
+            "Görsel seçilmedi",
+            "Önce bir görsel seçin.",
+            parent=pencere
+        )
+        return
+
+    try:
+        uzunluk = pvd_uzunluk_girisi.get().strip()
+
+        if uzunluk and (
+            not uzunluk.isascii()
+            or not uzunluk.isdigit()
+        ):
+            raise ValueError(
+                "Mesaj bayt sayısını pozitif tam sayı yazın "
+                "veya boş bırakın."
+            )
+
+        mesaj = pvd_mesaj_coz(
+            secili_dosya_yolu,
+            kanal=pvd_kanal_secimi.get(),
+            tarama=pvd_tarama_secimi.get(),
+            mesaj_bayt_sayisi=int(uzunluk) if uzunluk else None,
+            sinir_kontrolu=bool(pvd_sinir_kontrolu.get())
+        )
+
+    except (
+        OSError,
+        ValueError,
+        Image.DecompressionBombError
+    ) as hata:
+        sonucu_goster("Çözümleme tamamlanamadı.")
+
+        messagebox.showerror(
+            "Çözümleme hatası",
+            str(hata),
+            parent=pencere
+        )
+        return
+
+    if mesaj is None:
+        sonucu_goster(
+            "Seçilen PVD ayarlarıyla uyumlu bir UTF-8 mesaj bulunamadı."
+        )
+    else:
+        sonucu_goster(mesaj)
+
+
+######## JSTEG ÇÖZÜMLEME FONKSİYONU ########
+
+def jsteg_cozumle():
+    if secili_dosya_yolu is None:
+        messagebox.showwarning(
+            "Görsel seçilmedi",
+            "Önce bir görsel seçin.",
+            parent=pencere
+        )
+        return
+
+    try:
+        mesaj = jsteg_mesaj_coz(
+            secili_dosya_yolu,
+            bicim=jsteg_bicim_secimi.get()
+        )
+
+    except (
+        OSError,
+        ValueError,
+        RuntimeError,
+        Image.DecompressionBombError
+    ) as hata:
+        sonucu_goster("Çözümleme tamamlanamadı.")
+
+        messagebox.showerror(
+            "Çözümleme hatası",
+            str(hata),
+            parent=pencere
+        )
+        return
+
+    if mesaj is None:
+        sonucu_goster(
+            "Desteklenen JSteg biçimleriyle uyumlu "
+            "bir UTF-8 mesaj bulunamadı."
+        )
+    else:
+        sonucu_goster(mesaj)
+
 ######## ANA PENCERE ########
 
 ctk.set_appearance_mode("light")
 
 pencere = ctk.CTk(fg_color="#F2F6F8")
 pencere.title("Görselden Gizli Mesaj Çözücü")
-pencere.geometry("900x680")
-pencere.minsize(850, 680)
+pencere.geometry("960x720")
+pencere.minsize(900, 700)
 
 ######## UYGULAMA SİMGESİ ########
 
@@ -215,7 +309,7 @@ gorsel_sec_butonu.pack(side="left", padx=(0, 14))
 
 yontem_sekmeleri = ctk.CTkTabview(
     buton_alani,
-    height=110,
+    height=150,
     corner_radius=14,
     border_width=1,
     fg_color="#FFFFFF",
@@ -268,7 +362,7 @@ bit_etiketi.pack(side="left", padx=(0, 6))
 bit_secimi = ctk.CTkOptionMenu(
     lsb_sekmesi,
     values=["1", "2", "3", "4"],
-    command=lsb_ayari_degisti,
+    command=ayar_degisti,
     width=75,
     height=40,
     corner_radius=12,
@@ -296,7 +390,7 @@ kanal_etiketi.pack(side="left", padx=(16, 6))
 kanal_secimi = ctk.CTkOptionMenu(
     lsb_sekmesi,
     values=["RGB", "R", "G", "B"],
-    command=lsb_ayari_degisti,
+    command=ayar_degisti,
     width=90,
     height=40,
     corner_radius=12,
@@ -316,25 +410,228 @@ kanal_secimi.pack(side="left", padx=(0, 12))
 
 ######## PVD SEKMESİ ########
 
-pvd_bilgi_etiketi = ctk.CTkLabel(
+pvd_ust_satir = ctk.CTkFrame(
     pvd_sekmesi,
-    text="PVD çözümleme sonraki aşamada eklenecek.",
-    text_color="#64748B",
+    fg_color="transparent"
+)
+pvd_ust_satir.pack(
+    fill="x",
+    padx=12,
+    pady=(8, 6)
+)
+
+pvd_cozumle_butonu = ctk.CTkButton(
+    pvd_ust_satir,
+    text="PVD ile Çözümle",
+    command=pvd_cozumle,
+    width=160,
+    height=36,
+    corner_radius=12,
+    fg_color="#0F766E",
+    hover_color="#115E59",
+    text_color="#FFFFFF",
+    font=("Segoe UI", 13, "bold")
+)
+pvd_cozumle_butonu.pack(
+    side="left",
+    padx=(0, 12)
+)
+
+pvd_kanal_etiketi = ctk.CTkLabel(
+    pvd_ust_satir,
+    text="Kanal:",
+    text_color="#183D44",
     font=("Segoe UI", 13)
 )
-pvd_bilgi_etiketi.pack(padx=12, pady=16)
+pvd_kanal_etiketi.pack(
+    side="left",
+    padx=(0, 6)
+)
+
+pvd_kanal_secimi = ctk.CTkOptionMenu(
+    pvd_ust_satir,
+    values=["Gri", "RGB", "R", "G", "B"],
+    command=ayar_degisti,
+    width=85,
+    height=36,
+    corner_radius=12,
+    fg_color="#E6F3EF",
+    button_color="#B8D6D2",
+    button_hover_color="#A5C8C2",
+    text_color="#183D44",
+    dropdown_fg_color="#FFFFFF",
+    dropdown_hover_color="#E6F3EF",
+    dropdown_text_color="#183D44",
+    font=("Segoe UI", 13),
+    dropdown_font=("Segoe UI", 13)
+)
+pvd_kanal_secimi.set("Gri")
+pvd_kanal_secimi.pack(side="left")
+
+pvd_tarama_etiketi = ctk.CTkLabel(
+    pvd_ust_satir,
+    text="Tarama:",
+    text_color="#183D44",
+    font=("Segoe UI", 13)
+)
+pvd_tarama_etiketi.pack(
+    side="left",
+    padx=(12, 6)
+)
+
+pvd_tarama_secimi = ctk.CTkOptionMenu(
+    pvd_ust_satir,
+    values=["Zikzak", "Düz"],
+    command=ayar_degisti,
+    width=100,
+    height=36,
+    corner_radius=12,
+    fg_color="#E6F3EF",
+    button_color="#B8D6D2",
+    button_hover_color="#A5C8C2",
+    text_color="#183D44",
+    dropdown_fg_color="#FFFFFF",
+    dropdown_hover_color="#E6F3EF",
+    dropdown_text_color="#183D44",
+    font=("Segoe UI", 13),
+    dropdown_font=("Segoe UI", 13)
+)
+pvd_tarama_secimi.set("Zikzak")
+pvd_tarama_secimi.pack(side="left")
+
+
+######## PVD MESAJ UZUNLUĞU VE SINIR AYARI ########
+
+pvd_alt_satir = ctk.CTkFrame(
+    pvd_sekmesi,
+    fg_color="transparent"
+)
+pvd_alt_satir.pack(
+    fill="x",
+    padx=12,
+    pady=(0, 8)
+)
+
+pvd_uzunluk_etiketi = ctk.CTkLabel(
+    pvd_alt_satir,
+    text="Mesaj baytı:",
+    text_color="#183D44",
+    font=("Segoe UI", 13)
+)
+pvd_uzunluk_etiketi.pack(
+    side="left",
+    padx=(0, 6)
+)
+
+pvd_uzunluk_girisi = ctk.CTkEntry(
+    pvd_alt_satir,
+    placeholder_text="Boş: otomatik",
+    width=130,
+    height=30,
+    corner_radius=10,
+    fg_color="#F2F6F8",
+    border_color="#B8D6D2",
+    text_color="#183D44",
+    placeholder_text_color="#64748B",
+    font=("Segoe UI", 12)
+)
+pvd_uzunluk_girisi.pack(
+    side="left",
+    padx=(0, 16)
+)
+pvd_uzunluk_girisi.bind(
+    "<KeyRelease>",
+    ayar_degisti
+)
+
+pvd_sinir_kontrolu = ctk.CTkCheckBox(
+    pvd_alt_satir,
+    text="Klasik sınır kontrolü",
+    command=ayar_degisti,
+    checkbox_width=20,
+    checkbox_height=20,
+    corner_radius=5,
+    fg_color="#0F766E",
+    hover_color="#115E59",
+    border_color="#B8D6D2",
+    text_color="#183D44",
+    font=("Segoe UI", 12)
+)
+pvd_sinir_kontrolu.select()
+pvd_sinir_kontrolu.pack(side="left")
 
 
 ######## JSTEG SEKMESİ ########
 
-jsteg_bilgi_etiketi = ctk.CTkLabel(
+jsteg_ust_satir = ctk.CTkFrame(
     jsteg_sekmesi,
-    text="JSteg çözümleme sonraki aşamada eklenecek.",
-    text_color="#64748B",
+    fg_color="transparent"
+)
+jsteg_ust_satir.pack(
+    fill="x",
+    padx=12,
+    pady=(8, 6)
+)
+
+jsteg_cozumle_butonu = ctk.CTkButton(
+    jsteg_ust_satir,
+    text="JSteg ile Çözümle",
+    command=jsteg_cozumle,
+    width=160,
+    height=36,
+    corner_radius=12,
+    fg_color="#0F766E",
+    hover_color="#115E59",
+    text_color="#FFFFFF",
+    font=("Segoe UI", 13, "bold")
+)
+jsteg_cozumle_butonu.pack(
+    side="left",
+    padx=(0, 12)
+)
+
+jsteg_bicim_etiketi = ctk.CTkLabel(
+    jsteg_ust_satir,
+    text="Biçim:",
+    text_color="#183D44",
     font=("Segoe UI", 13)
 )
-jsteg_bilgi_etiketi.pack(padx=12, pady=16)
+jsteg_bicim_etiketi.pack(
+    side="left",
+    padx=(0, 6)
+)
 
+jsteg_bicim_secimi = ctk.CTkOptionMenu(
+    jsteg_ust_satir,
+    values=["Otomatik", "Klasik JSteg", "Go JSteg"],
+    command=ayar_degisti,
+    width=160,
+    height=36,
+    corner_radius=12,
+    fg_color="#E6F3EF",
+    button_color="#B8D6D2",
+    button_hover_color="#A5C8C2",
+    text_color="#183D44",
+    dropdown_fg_color="#FFFFFF",
+    dropdown_hover_color="#E6F3EF",
+    dropdown_text_color="#183D44",
+    font=("Segoe UI", 13),
+    dropdown_font=("Segoe UI", 13)
+)
+jsteg_bicim_secimi.set("Otomatik")
+jsteg_bicim_secimi.pack(side="left")
+
+jsteg_bilgi_etiketi = ctk.CTkLabel(
+    jsteg_sekmesi,
+    text="JPG/JPEG dosyalarındaki DCT katsayıları okunur.",
+    text_color="#64748B",
+    font=("Segoe UI", 12)
+)
+jsteg_bilgi_etiketi.pack(
+    anchor="w",
+    padx=12,
+    pady=(0, 8)
+)
 
 ######## GÖRSEL ÖNİZLEME ALANI ########
 
@@ -364,12 +661,11 @@ onizleme_alani.pack(
     expand=True
 )
 
-
 ######## GÖRSEL BİLGİLERİ ########
 
 bilgi_etiketi = ctk.CTkLabel(
     pencere,
-    text="LSB çözümleme için PNG veya BMP seçin. JPEG yalnızca önizlenir.",
+    text="LSB ve PVD için PNG/BMP; JSteg için JPG/JPEG seçin.",
     wraplength=800,
     text_color="#475569"
 )

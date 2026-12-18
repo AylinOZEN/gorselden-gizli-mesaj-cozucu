@@ -1,0 +1,184 @@
+ÖRNEK GÖRSELLERİN KULLANIM NOTLARI
+
+Her denemede Görsel Seç ile dosyayı açın.
+İlgili sekmeyi ve aşağıdaki ayarları seçip Çözümle butonuna basın.
+
+
+LSB ÖRNEKLERİ
+
+1) lsb_rgb.png
+   Sekme: LSB
+   Bit sayısı: 1
+   Kanal: RGB
+   Beklenen mesaj:
+   Merhaba! Bu mesaj Stegano ile hazirlandi.
+
+2) lsb_3bit_g.png
+   Sekme: LSB
+   Bit sayısı: 3
+   Kanal: G
+   Beklenen mesaj: ö
+   Not: Tek bir Türkçe karakter içeren kısa deneme görselidir.
+
+3) lsb_flower_rgb1.png
+   Sekme: LSB
+   Bit sayısı: 1
+   Kanal: RGB
+   Beklenen mesaj: SuperSecretMessage
+
+4) lsb_flower_rgb2.png
+   Sekme: LSB
+   Bit sayısı: 2
+   Kanal: RGB
+   Beklenen mesaj: SuperSecretMessage
+
+5) lsb_flower_rgb3.png
+   Sekme: LSB
+   Bit sayısı: 3
+   Kanal: RGB
+   Beklenen mesaj: SuperSecretMessage
+
+6) lsb_flower_rgb4.png
+   Sekme: LSB
+   Bit sayısı: 4
+   Kanal: RGB
+   Beklenen mesaj: SuperSecretMessage
+
+7) lsb-chall-file.png
+   Sekme: LSB
+   Bit sayısı: 1
+   Kanal: B
+   Beklenen bayrak:
+   sgctf{y3ll0w-bl4ck_0h_bl4ck_4nd_y3ll0w}
+
+   Not: Sarı görseldir. Çıktı uzundur.
+   Sonuç içindeki yukarıdaki bayrağı kontrol edin.
+
+8) lsb_skyline_b.png
+   Sekme: LSB
+   Bit sayısı: 1
+   Kanal: B
+   Beklenen mesaj:
+   PCT{b1ts_1n_r3v3rs3_0rd3r}
+
+   Not: Bayt içindeki ters bit sırasını program otomatik dener.
+
+9) lsb_stg300.png
+   Sekme: LSB
+   Bit sayısı: 1
+   Kanal: R
+   Beklenen bayrak:
+   4E34B38257200616FB75CD869B8C3CF0
+
+   Not: G veya B kanalı ayrı ayrı seçildiğinde de aynı bayrak
+   çıkar. Metin tekrarlandığı için sonuç uzun olabilir.
+
+
+PVD ÖRNEKLERİ
+
+10) pvd_gri.png
+    Sekme: PVD
+    Kanal: Gri
+    Tarama: Zikzak
+    Mesaj baytı: Boş bırakın.
+    Klasik sınır kontrolü: Açık, kutu işaretli.
+    Beklenen mesaj:
+    Merhaba! Bu mesaj klasik PVD ile hazırlandı. Türkçe: çğıöşü.
+
+11) klasik_pvd.png
+    Sekme: PVD
+    Kanal: Gri
+    Tarama: Zikzak
+    Mesaj baytı: Boş bırakın.
+    Klasik sınır kontrolü: Kapalı, kutu işaretsiz.
+    Beklenen bayrak:
+    tjctf{r1p_p3wd5_t53r1s_b4d}
+
+    Not: İki kişinin göründüğü 960 x 720 boyutlu siyah beyaz
+    görseldir. Bayrağın dışında başka okunabilir metinler de çıkar.
+
+    Bu dosyada sınır kontrolü açıkken de bayrak bulunabilir.
+    Burada kaynak çözümle eşleşen kapalı ayar verilmiştir.
+
+
+JSTEG ÖRNEKLERİ
+
+12) jsteg_klasik.jpg
+    Sekme: JSteg
+    Biçim: Otomatik veya Klasik JSteg
+    Beklenen mesaj:
+    Merhaba! Bu mesaj JSteg ile hazırlandı. Türkçe: çğıöşü.
+
+13) jsteg_go.jpg
+    Sekme: JSteg
+    Biçim: Otomatik veya Go JSteg
+    Beklenen mesaj:
+    Merhaba! Bu mesaj JSteg ile hazırlandı. Türkçe: çğıöşü.
+
+14) jsteg_chall.jpg
+    Sekme: JSteg
+    Biçim: Otomatik veya Go JSteg
+    Beklenen mesaj:
+    zh3r0{j5t3g_i5_c00l}
+
+15) jsteg_luke.jpg
+    Sekme: JSteg
+    Biçim: Otomatik veya Go JSteg
+    Beklenen mesaj:
+    flag{yeast_bit_steganography_oops_another_typo}
+
+
+KISA NOTLAR
+
+- R: kırmızı, G: yeşil, B: mavi.
+  RGB seçeneği üçünü birlikte okur.
+
+- Görselin yalnızca adını değiştirmek gizli veriyi değiştirmez.
+  Dosya uzantısı gerçek dosya biçimiyle uyumlu kalmalıdır.
+
+- Orijinal dosyaları kullanın. Yeniden boyutlandırmak veya
+  başka biçimde kaydetmek gizli veriyi değiştirebilir.
+
+- Sonuçta "okunabilir metin adayı" yazması, mesajın tam
+  uzunluğunun doğrulanmadığını belirtir.
+  Yukarıdaki beklenen içerikle karşılaştırın.
+
+- Bu ayarlar listelenen görsellere aittir.
+  Başka araçlarla hazırlanmış görsellerin gerekli ayarları
+  ve gizleme düzenleri farklı olabilir.
+
+
+GÖRSEL KAYNAKLARI
+
+Proje için hazırlanan deneme görselleri:
+lsb_rgb.png, lsb_3bit_g.png, pvd_gri.png,
+jsteg_klasik.jpg ve jsteg_go.jpg.
+
+JSteg deneme görselleri bağımsız klasik JSteg ve Go JSteg
+araçlarıyla hazırlanmıştır.
+
+lsb_flower_rgb1.png - lsb_flower_rgb4.png ve lsb_stg300.png:
+Önceki adları: flower_rgb1.png - flower_rgb4.png, stg300.png
+https://github.com/zed-0xff/zsteg/tree/master/samples
+
+lsb-chall-file.png:
+Önceki adı: chall-file.png
+https://github.com/matcha824/sgtech-ctf-2026/tree/main/forensics/hello-yellow
+
+lsb_skyline_b.png:
+Önceki adı: skyline_b.png
+https://github.com/umair-aziz025/CTF_WRITEUPS/tree/main/Zero%20Trace%20CTF%202026/Forensics/challenges
+
+klasik_pvd.png:
+TJCTF 2019 — Planning Virtual Distruction
+https://github.com/zst-ctf/tjctf-2019-writeups/tree/master/Writeups/Planning_Virtual_Distruction
+
+jsteg_chall.jpg:
+Önceki adı: chall.jpg
+Zh3r0 CTF 2020 — LSB Fun
+https://github.com/itsecgary/CTFs/tree/master/ZH3R0CTF%202020/LSB%20Fun
+
+jsteg_luke.jpg:
+Önceki adı: luke.jpg
+NahamCon CTF 2020
+https://github.com/noob-atbash/CTF-writeups/tree/master/nahamcon-20/stego
