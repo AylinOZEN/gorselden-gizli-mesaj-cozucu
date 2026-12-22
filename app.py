@@ -102,28 +102,74 @@ def lsb_cozumle():
         )
         return
 
-    try:
-        mesaj = lsb_mesaj_coz(
-            secili_dosya_yolu,
-            bit_sayisi=int(bit_secimi.get()),
-            kanal=kanal_secimi.get()
+    dosya_yolu = secili_dosya_yolu
+    bit_secimi_metni = bit_secimi.get()
+    secilen_kanal = kanal_secimi.get()
+    sonuclar = Queue()
+
+    lsb_cozumle_butonu.configure(
+        state="disabled",
+        text="Çözümleniyor…"
+    )
+    sonucu_goster("LSB çözümlemesi sürüyor; lütfen bekleyin.")
+
+    def arka_planda_coz():
+        try:
+            bit = (
+                "Otomatik"
+                if bit_secimi_metni == "Otomatik"
+                else int(bit_secimi_metni)
+            )
+
+            mesaj = lsb_mesaj_coz(
+                dosya_yolu,
+                bit_sayisi=bit,
+                kanal=secilen_kanal
+            )
+            sonuclar.put((mesaj, None))
+
+        except Exception as hata:
+            sonuclar.put((None, str(hata)))
+
+    def sonucu_kontrol_et():
+        try:
+            mesaj, hata = sonuclar.get_nowait()
+        except Empty:
+            pencere.after(100, sonucu_kontrol_et)
+            return
+
+        lsb_cozumle_butonu.configure(
+            state="normal",
+            text="LSB ile Çözümle"
         )
 
-    except (OSError, ValueError, Image.DecompressionBombError) as hata:
-        sonucu_goster("Çözümleme tamamlanamadı.")
-        messagebox.showerror(
-            "Çözümleme hatası",
-            str(hata),
-            parent=pencere
-        )
-        return
+        if (
+            secili_dosya_yolu != dosya_yolu
+            or yontem_sekmeleri.get() != "LSB"
+            or bit_secimi.get() != bit_secimi_metni
+            or kanal_secimi.get() != secilen_kanal
+        ):
+            return
 
-    if mesaj is None:
-        sonucu_goster(
-            "Seçilen bit ve kanal ayarlarıyla uyumlu bir mesaj bulunamadı."
-        )
-    else:
-        sonucu_goster(mesaj)
+        if hata is not None:
+            sonucu_goster("Çözümleme tamamlanamadı.")
+            messagebox.showerror(
+                "Çözümleme hatası",
+                hata,
+                parent=pencere
+            )
+
+        elif mesaj is None:
+            sonucu_goster(
+                "Denenen bit ve kanal ayarlarıyla "
+                "uyumlu bir mesaj bulunamadı."
+            )
+
+        else:
+            sonucu_goster(mesaj)
+
+    Thread(target=arka_planda_coz, daemon=True).start()
+    pencere.after(100, sonucu_kontrol_et)
 
 ######## PVD ÇÖZÜMLEME FONKSİYONU ########
 
@@ -441,9 +487,9 @@ bit_etiketi.pack(side="left", padx=(0, 6))
 
 bit_secimi = ctk.CTkOptionMenu(
     lsb_sekmesi,
-    values=["1", "2", "3", "4"],
+    values=["Otomatik", "1", "2", "3", "4"],
     command=ayar_degisti,
-    width=75,
+    width=110,
     height=40,
     corner_radius=12,
     fg_color="#E6F3EF",
@@ -456,7 +502,7 @@ bit_secimi = ctk.CTkOptionMenu(
     font=("Segoe UI", 13),
     dropdown_font=("Segoe UI", 13)
 )
-bit_secimi.set("1")
+bit_secimi.set("Otomatik")
 bit_secimi.pack(side="left")
 
 kanal_etiketi = ctk.CTkLabel(
@@ -469,7 +515,7 @@ kanal_etiketi.pack(side="left", padx=(16, 6))
 
 kanal_secimi = ctk.CTkOptionMenu(
     lsb_sekmesi,
-    values=["RGB", "R", "G", "B"],
+    values=["Otomatik","RGB", "R", "G", "B"],
     command=ayar_degisti,
     width=90,
     height=40,
@@ -484,7 +530,7 @@ kanal_secimi = ctk.CTkOptionMenu(
     font=("Segoe UI", 13),
     dropdown_font=("Segoe UI", 13)
 )
-kanal_secimi.set("RGB")
+kanal_secimi.set("Otomatik")
 kanal_secimi.pack(side="left", padx=(0, 12))
 
 

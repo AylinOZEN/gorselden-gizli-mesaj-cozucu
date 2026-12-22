@@ -22,12 +22,13 @@ Projede 17 deneme görseli, beklenen çıktılar, görsel kaynakları, Windows k
 - PVD denemeleri sırasında arayüzün yanıt vermesi için işlem arka plana alındı. Görsel veya ayar değişirse eski işlem yeni seçimin sonucunu değiştirmez.
 - Kullanım notları, görsel kaynakları, kurulum ve masaüstü kısayolu yönergeleri güncellendi.
 - Sarı LSB örneğinin dosya adı ve bağlantısı `lsb_chall-file.png` olarak düzeltildi.
+- LSB bit sayısı ve kanal alanlarına varsayılan Otomatik seçeneği eklendi. Desteklenen 16 bit/kanal kombinasyonu denenir ve kullanılan ayarlar sonuçta gösterilir. LSB işlemi arayüzün yanıt vermesi için arka planda çalıştırılır.
 
 ## Desteklenen yöntemler
 
 | Yöntem | Görsel biçimi | Ayarlar |
 | --- | --- | --- |
-| LSB | RGB/RGBA PNG veya BMP | 1/2/3/4 bit; RGB, R, G veya B kanalı |
+| LSB | RGB/RGBA PNG veya BMP | Otomatik veya 1/2/3/4 bit; Otomatik veya RGB/R/G/B kanalı |
 | Klasik PVD | 8 bit gri, RGB veya RGBA PNG/BMP | Otomatik veya Gri/RGB/R/G/B kanalı; otomatik veya düz/zikzak tarama; mesaj bayt sayısı; sınır kontrolü |
 | DCT tabanlı JSteg | Gri veya üç bileşenli JPG/JPEG | Otomatik, Klasik JSteg veya Go JSteg |
 | Dosya sonu ek veri okuma — EOF | PNG | Görüntü akışının sonuna eklenmiş okunabilir UTF-8 metni okur |
@@ -112,9 +113,11 @@ Kısayoldan arayüz açılmazsa hata mesajını görmek için proje klasöründe
 
 ### LSB
 
-Bit sayısını ve kanalı görselin hazırlanma düzenine göre seçin. Desteklenen seçenekler 1/2/3/4 bit ve RGB/R/G/B kanallarıdır.
+Bit sayısını ve kanalı bilmiyorsanız iki alanı da **Otomatik** bırakın. Program 1/2/3/4 bit ve RGB/R/G/B seçeneklerini dener. Sonuçla birlikte kullanılan bit sayısı ve kanal gösterilir. Bilinen ayarlar manuel olarak da seçilebilir; yalnızca bir alanı otomatik bırakmak da mümkündür.
 
-Çözümleyici farklı mesaj uzunluğu başlıklarını, başlıksız okunabilir metni ve bayt içindeki ters bit sırasını da kontrol eder.
+Aynı metin birden fazla ayarda bulunduğunda tek sonuç altında listelenir. Farklı güçlü adaylar kalırsa belirsizlik belirtilir. Normal mesajların okunması için bayrak biçimi şart değildir.
+
+Çözümleyici farklı mesaj uzunluğu başlıklarını, başlıksız okunabilir metni ve bayt içindeki ters bit sırasını da kontrol eder. Otomatik mod, desteklenen düzenlerin denenmesine dayanır; kesin mesaj doğrulaması değildir.
 
 ### PVD
 

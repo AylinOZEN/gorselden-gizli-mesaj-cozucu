@@ -201,12 +201,17 @@ def sonucu_hazirla(metin, uzunluk_dogrulandi):
 ######## LSB İLE MESAJ ÇÖZÜMLEME ########
 
 def lsb_mesaj_coz(dosya_yolu, bit_sayisi=1, kanal="RGB"):
-    if (
+    bit_otomatik = (
+        isinstance(bit_sayisi, str)
+        and bit_sayisi == "Otomatik"
+    )
+
+    if not bit_otomatik and (
         type(bit_sayisi) is not int
         or bit_sayisi not in (1, 2, 3, 4)
     ):
         raise ValueError(
-            "Bit sayısı 1, 2, 3 veya 4 olmalıdır."
+            "Bit sayısı Otomatik, 1, 2, 3 veya 4 olmalıdır."
         )
 
     kanallar = {
@@ -216,10 +221,22 @@ def lsb_mesaj_coz(dosya_yolu, bit_sayisi=1, kanal="RGB"):
         "B": (2,)
     }
 
-    if not isinstance(kanal, str) or kanal not in kanallar:
+    if (
+        not isinstance(kanal, str)
+        or kanal not in (*kanallar, "Otomatik")
+    ):
         raise ValueError(
-            "Kanal RGB, R, G veya B olmalıdır."
+            "Kanal Otomatik, RGB, R, G veya B olmalıdır."
         )
+
+    otomatik = bit_otomatik or kanal == "Otomatik"
+    bitler = (1, 2, 3, 4) if bit_otomatik else (bit_sayisi,)
+    kanal_adlari = (
+        tuple(kanallar)
+        if kanal == "Otomatik"
+        else (kanal,)
+    )
+    adaylar = []
 
     with Image.open(dosya_yolu) as goruntu:
         if goruntu.format not in ("PNG", "BMP"):
@@ -230,25 +247,69 @@ def lsb_mesaj_coz(dosya_yolu, bit_sayisi=1, kanal="RGB"):
         if goruntu.mode not in ("RGB", "RGBA"):
             return None
 
-        veri = lsb_baytlarini_oku(
-            goruntu,
-            bit_sayisi,
-            kanallar[kanal]
-        )
+        for denenen_bit in bitler:
+            for denenen_kanal in kanal_adlari:
+                veri = lsb_baytlarini_oku(
+                    goruntu,
+                    denenen_bit,
+                    kanallar[denenen_kanal]
+                )
 
-    adaylar = []
-
-    for sira, baytlar in enumerate(
-        (veri, veri.translate(TERS_BAYTLAR))
-    ):
-        for puan, metin, dogrulandi in mesaj_adaylarini_oku(baytlar):
-            adaylar.append(
-                (puan, -sira, len(metin), metin, dogrulandi)
-            )
+                for sira, baytlar in enumerate(
+                    (veri, veri.translate(TERS_BAYTLAR))
+                ):
+                    for puan, metin, dogrulandi in mesaj_adaylarini_oku(baytlar):
+                        adaylar.append((
+                            puan,
+                            -sira,
+                            len(metin),
+                            metin,
+                            dogrulandi,
+                            denenen_bit,
+                            denenen_kanal
+                        ))
 
     if not adaylar:
         return None
 
-    _, _, _, metin, dogrulandi = max(adaylar)
+    if not otomatik:
+        _, _, _, metin, dogrulandi, _, _ = max(adaylar)
+        return sonucu_hazirla(metin, dogrulandi)
 
-    return sonucu_hazirla(metin, dogrulandi)
+    en_yuksek_puan = max(aday[0] for aday in adaylar)
+    alt_puan = 80 if en_yuksek_puan >= 80 else en_yuksek_puan
+    sonuc_gruplari = {}
+
+    for puan, sira, uzunluk, metin, dogrulandi, bit, kanal_adi in sorted(
+        adaylar,
+        key=lambda aday: aday[:3],
+        reverse=True
+    ):
+        if puan < alt_puan:
+            continue
+
+        ayar = f"Bit sayısı: {bit} | Kanal: {kanal_adi}"
+
+        if sira < 0:
+            ayar += " | Bayt içi bit sırası: ters"
+
+        if metin not in sonuc_gruplari:
+            sonuc_gruplari[metin] = (dogrulandi, [])
+
+        if ayar not in sonuc_gruplari[metin][1]:
+            sonuc_gruplari[metin][1].append(ayar)
+
+    sonuc = "Otomatik LSB denemesinde öne çıkan sonuçlar:\n\n"
+
+    if len(sonuc_gruplari) > 1:
+        sonuc += (
+            "Birden fazla farklı aday var; "
+            "tek bir mesaj kesinleştirilemedi.\n\n"
+        )
+
+    return sonuc + "\n\n".join(
+        "\n".join(ayarlar)
+        + "\n\n"
+        + sonucu_hazirla(metin, dogrulandi)
+        for metin, (dogrulandi, ayarlar) in sonuc_gruplari.items()
+    )

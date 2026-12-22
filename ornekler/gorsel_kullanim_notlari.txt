@@ -10,6 +10,16 @@ Uzun sonuçlarda sonuç alanını aşağı kaydırın.
 
 LSB ÖRNEKLERİ
 
+Bit sayısını ve kanalı bilmiyorsanız iki alanı da Otomatik bırakın.
+Program 1/2/3/4 bit ve RGB/R/G/B seçeneklerini dener; kullanılan
+bit sayısını ve kanalı sonuçta gösterir.
+
+Aşağıdaki dokuz LSB örneğinde Otomatik + Otomatik kullanılabilir.
+Listelenen bit ve kanal değerleri manuel kontrol ayarlarıdır.
+Aynı metin farklı ayarlarda bulunursa tek sonuç altında listelenir.
+Farklı adaylar varsa belirsizlik belirtilir. Normal mesajlar için
+bayrak biçimi şart değildir.
+
 1) lsb_rgb.png
    Sekme: LSB
    Bit sayısı: 1
