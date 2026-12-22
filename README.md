@@ -101,7 +101,7 @@ Her görselin ayrıntılı ayarları, beklenen mesajları ve kaynakları [Görse
 | [lsb_flower_rgb2.png](ornekler/lsb_flower_rgb2.png) | LSB | 2 bit, RGB |
 | [lsb_flower_rgb3.png](ornekler/lsb_flower_rgb3.png) | LSB | 3 bit, RGB |
 | [lsb_flower_rgb4.png](ornekler/lsb_flower_rgb4.png) | LSB | 4 bit, RGB |
-| [lsb-chall-file.png](ornekler/lsb-chall-file.png) | LSB | 1 bit, B |
+| [lsb_chall-file.png](ornekler/lsb-chall-file.png) | LSB | 1 bit, B |
 | [lsb_skyline_b.png](ornekler/lsb_skyline_b.png) | LSB | 1 bit, B |
 | [lsb_stg300.png](ornekler/lsb_stg300.png) | LSB | 1 bit; R, G veya B ayrı ayrı |
 | [pvd_gri.png](ornekler/pvd_gri.png) | PVD | Gri, Zikzak; mesaj baytı boş; sınır kontrolü açık |
