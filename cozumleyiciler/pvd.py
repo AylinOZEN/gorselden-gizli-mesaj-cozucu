@@ -176,6 +176,12 @@ def pvd_metin_adaylarini_oku(veri):
             + "\n\n"
             + sonuc
         )
+    else:
+        sonuc = (
+            "Tam bir mesaj doğrulanamadı. Aşağıdaki parçalar yanlış "
+            "kanal veya tarama ayarında da çıkabilir.\n\n"
+            + sonuc
+        )
 
     return sonuc
 
@@ -246,6 +252,135 @@ def pvd_mesajini_oku(baytlar, kapasite, mesaj_bayt_sayisi):
     return pvd_metin_adaylarini_oku(veri)
 
 
+######## OTOMATİK KANAL VE TARAMA DENEMESİ ########
+
+def pvd_otomatik_coz(
+    dosya_yolu,
+    kanal,
+    tarama,
+    mesaj_bayt_sayisi,
+    sinir_kontrolu
+):
+    with Image.open(dosya_yolu) as goruntu:
+        if goruntu.format not in ("PNG", "BMP"):
+            raise ValueError(
+                "PVD çözümleme için PNG veya BMP görsel seçin."
+            )
+
+        if goruntu.mode not in ("L", "RGB", "RGBA"):
+            raise ValueError(
+                "PVD için 8-bit gri, RGB veya RGBA görsel seçin."
+            )
+
+        cift_sayisi = goruntu.width * goruntu.height // 2
+
+        if kanal == "Otomatik":
+            kanallar = ["Gri"] if goruntu.mode == "L" else [
+                "Gri", "R", "G", "B", "RGB"
+            ]
+        else:
+            kanallar = [kanal]
+
+    taramalar = (
+        ["Zikzak", "Düz"]
+        if tarama == "Otomatik"
+        else [tarama]
+    )
+
+    sonuc_gruplari = {}
+    deneme_sayisi = 0
+    desen = r"\b[A-Za-z][A-Za-z0-9_-]{1,31}\{[^{}\r\n]{3,200}\}"
+
+    for denenen_kanal in kanallar:
+        kanal_sayisi = 3 if denenen_kanal == "RGB" else 1
+        kapasite = cift_sayisi * kanal_sayisi * 7 // 8
+
+        if (
+            mesaj_bayt_sayisi is not None
+            and mesaj_bayt_sayisi > kapasite
+        ):
+            continue
+
+        for denenen_tarama in taramalar:
+            deneme_sayisi += 1
+
+            metin = pvd_mesaj_coz(
+                dosya_yolu,
+                kanal=denenen_kanal,
+                tarama=denenen_tarama,
+                mesaj_bayt_sayisi=mesaj_bayt_sayisi,
+                sinir_kontrolu=sinir_kontrolu
+            )
+
+            if metin is None:
+                continue
+
+            if re.search(desen, metin):
+                puan = 3
+            elif metin.startswith("Tam bir mesaj doğrulanamadı."):
+                puan = 1
+            else:
+                puan = 2
+
+            ayar = (
+                f"Kanal: {denenen_kanal} | "
+                f"Tarama: {denenen_tarama}"
+            )
+
+            if metin not in sonuc_gruplari:
+                sonuc_gruplari[metin] = (puan, [])
+
+            sonuc_gruplari[metin][1].append(ayar)
+
+    if deneme_sayisi == 0:
+        raise ValueError(
+            "Mesaj bayt sayısı görselin kapasitesinden büyük."
+        )
+
+    if not sonuc_gruplari:
+        return None
+
+    en_yuksek_puan = max(
+        puan for puan, ayarlar in sonuc_gruplari.values()
+    )
+    alt_puan = 2 if en_yuksek_puan >= 2 else 1
+
+    secilenler = [
+        (metin, ayarlar)
+        for metin, (puan, ayarlar) in sorted(
+            sonuc_gruplari.items(),
+            key=lambda sonuc: sonuc[1][0],
+            reverse=True
+        )
+        if puan >= alt_puan
+    ]
+
+    secilenler = [
+        (metin, ayarlar)
+        for metin, ayarlar in secilenler
+        if not any(
+            diger != metin and diger.startswith(metin)
+            for diger, diger_ayarlar in secilenler
+        )
+    ]
+
+    sonuc = (
+        "Otomatik denemede öne çıkan sonuçlar "
+        "(kesin doğrulama değildir):\n\n"
+    )
+
+    if len(secilenler) > 1:
+        sonuc += (
+            "Birden fazla farklı aday var; "
+            "tek bir mesaj kesinleştirilemedi.\n\n"
+        )
+
+    return sonuc + "\n\n".join(
+        "\n".join(ayarlar) + "\n\n" + metin
+        for metin, ayarlar in secilenler
+    )
+
+
 ######## KLASİK PVD İLE MESAJ ÇÖZÜMLEME ########
 
 def pvd_mesaj_coz(
@@ -265,23 +400,40 @@ def pvd_mesaj_coz(
 
     if (
         not isinstance(kanal, str)
-        or kanal not in kanallar
-        or tarama not in ("Zikzak", "Düz")
+        or kanal not in (*kanallar, "Otomatik")
+        or tarama not in ("Zikzak", "Düz", "Otomatik")
     ):
-        raise ValueError("Geçerli bir PVD kanalı ve tarama sırası seçin.")
+        raise ValueError(
+            "Geçerli bir PVD kanalı ve tarama sırası seçin."
+        )
 
     if mesaj_bayt_sayisi is not None and (
         type(mesaj_bayt_sayisi) is not int
         or not 0 < mesaj_bayt_sayisi <= EN_FAZLA_MESAJ_BAYTI
     ):
-        raise ValueError("Mesaj bayt sayısı 1 ile 2000000 arasında olmalıdır.")
+        raise ValueError(
+            "Mesaj bayt sayısı 1 ile 2000000 arasında olmalıdır."
+        )
+
+    if kanal == "Otomatik" or tarama == "Otomatik":
+        return pvd_otomatik_coz(
+            dosya_yolu,
+            kanal,
+            tarama,
+            mesaj_bayt_sayisi,
+            sinir_kontrolu
+        )
 
     with Image.open(dosya_yolu) as goruntu:
         if goruntu.format not in ("PNG", "BMP"):
-            raise ValueError("PVD çözümleme için PNG veya BMP görsel seçin.")
+            raise ValueError(
+                "PVD çözümleme için PNG veya BMP görsel seçin."
+            )
 
         if goruntu.mode not in ("L", "RGB", "RGBA"):
-            raise ValueError("PVD için 8-bit gri, RGB veya RGBA görsel seçin.")
+            raise ValueError(
+                "PVD için 8-bit gri, RGB veya RGBA görsel seçin."
+            )
 
         if kanal == "Gri":
             goruntu = goruntu.convert("L")
@@ -293,8 +445,13 @@ def pvd_mesaj_coz(
             * len(kanallar[kanal]) * 7 // 8
         )
 
-        if mesaj_bayt_sayisi is not None and mesaj_bayt_sayisi > kapasite:
-            raise ValueError("Mesaj bayt sayısı görselin kapasitesinden büyük.")
+        if (
+            mesaj_bayt_sayisi is not None
+            and mesaj_bayt_sayisi > kapasite
+        ):
+            raise ValueError(
+                "Mesaj bayt sayısı görselin kapasitesinden büyük."
+            )
 
         bitler = pvd_bitlerini_oku(
             goruntu,

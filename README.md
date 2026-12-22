@@ -1,40 +1,55 @@
 # Görselden Gizli Mesaj Çözücü
 
-Dijital Görüntü Çözümleme dersi için Python ve CustomTkinter ile geliştirilen masaüstü uygulamasıdır. LSB, klasik PVD ve DCT tabanlı JSteg düzenlerine uygun görsellerden metin çıkarmayı amaçlar. Uygulama yalnızca çözümleme yapar.
+Dijital Görüntü Çözümleme dersi için Python ve CustomTkinter ile geliştirilen masaüstü uygulamasıdır. LSB, klasik PVD ve DCT tabanlı JSteg düzenlerine uygun görsellerden metin çıkarır. Ayrıca EOF sekmesinde PNG dosyasının görüntü akışından sonraki ek metni okuyabilir.
 
-## Mevcut durum: 3. aşama
+Uygulama yalnızca çözümleme yapar.
 
-Önceki aşamalarda hazırlanan arayüz ve LSB çözümleyicisine, çalışan klasik PVD ve JSteg çözümleyicileri eklenmiştir. Üç yöntem kendi sekmesinden kullanılabilir. Görsel seçimi, önizleme, dosya bilgileri ve sonuç alanı ortaktır.
+## Mevcut durum: Son aşama
 
-## Üçüncü aşamada yapılanlar
+Uygulamada LSB, klasik PVD, JSteg ve EOF sekmeleri bulunur. Görsel seçimi, önizleme, dosya bilgileri ve sonuç alanı ortaktır.
 
-- `cozumleyiciler/pvd.py` içinde klasik PVD çözümleyicisi geliştirildi ve PVD sekmesine bağlandı. Kanal, düz/zikzak tarama, mesaj bayt sayısı ve sınır kontrolü ayarları eklendi.
-- `cozumleyiciler/jsteg.py` içinde JPEG dosyasının DCT katsayılarını okuyan JSteg çözümleyicisi geliştirildi. Klasik JSteg, Go JSteg ve otomatik biçim seçimi JSteg sekmesine bağlandı.
-- LSB çözümleyicisi, farklı mesaj uzunluğu başlıklarını, başlıksız okunabilir metin başlangıcını ve bayt içindeki ters bit sırasını okuyacak şekilde genişletildi.
-- PVD verisinin başlangıcında okunamayan baytlar bulunduğunda ilerleyen kısımlardaki okunabilir metinleri arama eklendi. Başlıksız sonuçlarda bayrak adaylarının öne çıkarılması sağlandı.
-- `numpy` ve `jpeglib` bağımlılıkları kurulum listesine eklendi.
-- Proje için hazırlanan ve internetten alınan toplam 15 deneme görseli toplandı. Her görselin ayarları, beklenen çıktısı ve kaynakları kullanım notlarında açıklandı.
-- Uygulamanın masaüstü kısayolundan açılması denendi ve kısayol oluşturma yönergesi eklendi.
+Projede 17 deneme görseli, beklenen çıktılar, görsel kaynakları, Windows kurulumu ve masaüstünden çalıştırma yönergeleri yer alır.
+
+## Son aşamada yapılanlar
+
+- PNG bölüm yapısını izleyerek gerçek `IEND` bitişinden sonraki ek veriyi okuyan `cozumleyiciler/eof.py` eklendi.
+- Okunabilir UTF-8 metni gösteren EOF sekmesi ve çözümleme butonu arayüze bağlandı.
+- Uygulama logosundan EOF deneme görseli oluşturma komutu ve mesajlı/mesajsız kontrol adımları README'ye eklendi.
+- EOF için proje deneme görseli ve bağımsız bir internet örneği eklendi. Toplam örnek görsel sayısı 17 oldu.
+- PVD kanal ve tarama alanlarına varsayılan **Otomatik** seçeneği eklendi. Desteklenen ayarlar karşılaştırılır ve sonuçla birlikte kullanılan kanal ve tarama gösterilir.
+- PVD'de bayrak biçiminde olmayan normal mesajların okunması korunmuştur. Bulunan bayrak adayları sonuçta öne çıkarılabilir.
+- Tam mesaj olarak doğrulanamayan metin parçalarına uyarı eklendi. Birden fazla farklı aday bulunduğunda belirsizlik belirtilir.
+- PVD denemeleri sırasında arayüzün yanıt vermesi için işlem arka plana alındı. Görsel veya ayar değişirse eski işlem yeni seçimin sonucunu değiştirmez.
+- Kullanım notları, görsel kaynakları, kurulum ve masaüstü kısayolu yönergeleri güncellendi.
+- Sarı LSB örneğinin dosya adı ve bağlantısı `lsb_chall-file.png` olarak düzeltildi.
 
 ## Desteklenen yöntemler
 
 | Yöntem | Görsel biçimi | Ayarlar |
 | --- | --- | --- |
 | LSB | RGB/RGBA PNG veya BMP | 1/2/3/4 bit; RGB, R, G veya B kanalı |
-| Klasik PVD | 8 bit gri, RGB veya RGBA PNG/BMP | Gri/RGB/R/G/B kanalı; düz/zikzak tarama; mesaj bayt sayısı; sınır kontrolü |
+| Klasik PVD | 8 bit gri, RGB veya RGBA PNG/BMP | Otomatik veya Gri/RGB/R/G/B kanalı; otomatik veya düz/zikzak tarama; mesaj bayt sayısı; sınır kontrolü |
 | DCT tabanlı JSteg | Gri veya üç bileşenli JPG/JPEG | Otomatik, Klasik JSteg veya Go JSteg |
+| Dosya sonu ek veri okuma — EOF | PNG | Görüntü akışının sonuna eklenmiş okunabilir UTF-8 metni okur |
 
-R, G ve B sırasıyla kırmızı, yeşil ve mavi kanallardır. RGB seçeneği üç kanalı birlikte okur. Klasik JSteg ve Go JSteg, JSteg yönteminin iki dosya düzenidir; projedeki üç yöntem LSB, PVD ve JSteg'dir.
+R, G ve B sırasıyla kırmızı, yeşil ve mavi kanallardır. RGB seçeneği üç kanalı birlikte okur.
 
-Dosyayı hazırlayan aracın gizleme düzeni ile seçilen ayarlar eşleşmelidir. Farklı PVD çeşitleri, şifrelenmiş veya sıkıştırılmış içerikler ve diğer JPEG gizleme yöntemleri ek destek gerektirebilir. Uyumlu metin bulunamaması görselde kesinlikle gizli veri olmadığı anlamına gelmez.
+Özgün Wu–Tsai PVD yöntemi gri tonlu görüntüde zikzak gezinme kullanır. Düz ve renk kanalı seçenekleri, aynı piksel farkı kuralını farklı okuma düzenlerinde kullanan örneklerle uyumluluk için sunulur.
+
+Klasik JSteg ve Go JSteg, JSteg yönteminin iki dosya düzenidir. Üç temel yöntem LSB, PVD ve JSteg'dir; EOF ek veri okuma seçeneğidir.
 
 ## Kurulum ve çalıştırma — Windows
 
-Geliştirme ortamında Python 3.14.3 kullanılmıştır. Python 3.14, Tkinter desteği ve `requirements.txt` içindeki paketler bulunmalıdır.
+Geliştirme ortamında Python 3.14.3 kullanılmıştır. Bilgisayarda Python 3.14 ve Tkinter desteği bulunmalıdır. İlk kurulumda paketlerin indirilmesi için internet bağlantısı gerekir.
 
-Projeyi indirin. ZIP olarak indirdiyseniz arşivden çıkarın. `app.py`, `requirements.txt`, `cozumleyiciler` ve `varliklar` öğelerinin birlikte bulunduğu proje klasöründe PowerShell açın.
+Python indirme sayfası:
+https://www.python.org/downloads/windows/
 
-İlk kurulum için komutları ayrı satırlarda sırayla çalıştırın:
+1. GitHub sayfasında **Code → Download ZIP** ile projeyi indirin.
+2. ZIP dosyasını çıkarın.
+3. `app.py`, `requirements.txt`, `cozumleyiciler` ve `varliklar` öğelerinin birlikte bulunduğu proje klasörünü açın.
+4. Dosya Gezgini'nin adres çubuğuna `powershell` yazıp Enter'a basın.
+5. Aşağıdaki komutları sırayla çalıştırın.
 
 ```powershell
 py -3.14 -m venv .venv
@@ -42,14 +57,16 @@ py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe app.py
 ```
 
-Önceki aşamadan `.venv` ortamınız varsa yeni bağımlılıkları yükleyip uygulamayı açın:
+Komutlar sanal ortamın Python dosyasını doğrudan kullandığı için ortamı ayrıca etkinleştirmek gerekmez.
+
+Önceki aşamadan `.venv` ortamınız varsa paketleri kurup uygulamayı açmak için:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe app.py
 ```
 
-`py` komutu bulunamıyorsa Python kurulumunu ve Windows komut ayarlarını kontrol edin. `.venv` her bilgisayarda yeniden oluşturulur.
+`.venv` her bilgisayarda yeniden oluşturulur. `py` komutu bulunamıyorsa Python kurulumunu kontrol edin.
 
 ## Masaüstü kısayolu ile açma
 
@@ -75,19 +92,53 @@ $kisayol.IconLocation = Join-Path $projeKlasoru "varliklar\uygulama.ico"
 $kisayol.Save()
 ```
 
-Masaüstündeki **Görselden Gizli Mesaj Çözücü** kısayoluna çift tıklayarak arayüzü açabilirsiniz. Bu kısayol proje klasöründeki Python ortamını kullanır. Proje klasörü taşınırsa veya adı değiştirilirse kısayolu yeni konumda yeniden oluşturun.
+Masaüstündeki **Görselden Gizli Mesaj Çözücü** kısayoluna çift tıklayarak arayüzü açabilirsiniz. VS Code'u açmanız gerekmez.
+
+Kısayol proje klasöründeki Python ortamını kullanır. Proje klasörü taşınırsa veya adı değiştirilirse kısayolu yeni konumda yeniden oluşturun.
+
+Kısayoldan arayüz açılmazsa hata mesajını görmek için proje klasöründeki PowerShell'de şu komutu çalıştırın:
+
+```powershell
+.\.venv\Scripts\python.exe app.py
+```
 
 ## Kullanım
 
 1. **Görsel Seç** butonuyla orijinal görsel dosyasını açın.
 2. Önizlemeyi ve dosya bilgilerini inceleyin.
-3. **LSB**, **PVD** veya **JSteg** sekmesini seçin.
-4. Görsele uygun ayarları belirleyip sekmedeki **Çözümle** butonuna basın.
-5. Çıkarılan metni **Çözümleme Sonucu** alanında okuyun.
+3. **LSB**, **PVD**, **JSteg** veya **EOF** sekmesini seçin.
+4. Ayarları belirleyip sekmedeki **Çözümle** butonuna basın.
+5. Sonucu okuyun. Uzun sonuçlarda sonuç alanını aşağı kaydırın.
 
-PVD'deki **Mesaj baytı** alanı boş bırakıldığında otomatik okuma kullanılır. Bilinen bir uzunluk girildiğinde çıkarılan veri akışının başından o kadar bayt okunur. **Klasik sınır kontrolü**, görseli hazırlayan aracın piksel çiftlerini kullanma düzenine göre açılır veya kapatılır.
+### LSB
 
-Yeni görsel, yöntem veya ayar seçildiğinde önceki sonuç temizlenir. Dosya seçimi iptal edilirse mevcut görsel ve sonuç korunur. Görsel seçilmediğinde veya dosya okunamadığında uyarı gösterilir. Önizleme ve çözümleme kaynak görsel dosyasını değiştirmez.
+Bit sayısını ve kanalı görselin hazırlanma düzenine göre seçin. Desteklenen seçenekler 1/2/3/4 bit ve RGB/R/G/B kanallarıdır.
+
+Çözümleyici farklı mesaj uzunluğu başlıklarını, başlıksız okunabilir metni ve bayt içindeki ters bit sırasını da kontrol eder.
+
+### PVD
+
+Kanalı ve taramayı bilmiyorsanız iki alanı da **Otomatik** bırakın.
+
+Gri görüntüde gri kanal; renkli görüntüde gri, R, G, B ve RGB seçenekleri seçilen tarama düzenleriyle denenir. Aynı sonuçlar birleştirilir. Bayrak adayları öne alınırken normal mesajlar da gösterilir. Sonuçla birlikte kullanılan kanal ve tarama yazılır.
+
+**Mesaj baytı** boş bırakıldığında otomatik okuma kullanılır. Bilinen bir uzunluk girildiğinde çıkarılan veri akışının başından o kadar bayt okunur.
+
+**Klasik sınır kontrolü**, görseli hazırlayan aracın piksel çiftlerini kullanma düzenine göre açılır veya kapatılır. Otomatik kanal/tarama denemesi bu kutuyu değiştirmez.
+
+Yalnızca okunabilir parçalardan oluşan zayıf adaylar, daha güçlü bir sonuç varsa gösterilmez. Birden fazla farklı aday kaldığında belirsizlik belirtilir.
+
+### JSteg
+
+Başlangıçta **Otomatik** biçimini kullanabilirsiniz. Desteklenen düzenler Klasik JSteg ve Go JSteg'dir. JPEG dosyasındaki DCT katsayıları okunur.
+
+### EOF
+
+PNG dosyasındaki bölüm uzunlukları izlenerek gerçek görüntü bitişi bulunur ve sonrasındaki veri okunur.
+
+Yalnızca okunabilir UTF-8 metin gösterilir. Ek ayar gerekmez; ikili dosya veya arşiv çıkarma yapılmaz.
+
+Yeni görsel, yöntem veya ayar seçildiğinde önceki sonuç temizlenir. Dosya seçimi iptal edilirse mevcut görsel ve sonuç korunur. Önizleme ve çözümleme kaynak görsel dosyasını değiştirmez.
 
 ## Deneme görselleri
 
@@ -101,48 +152,91 @@ Her görselin ayrıntılı ayarları, beklenen mesajları ve kaynakları [Görse
 | [lsb_flower_rgb2.png](ornekler/lsb_flower_rgb2.png) | LSB | 2 bit, RGB |
 | [lsb_flower_rgb3.png](ornekler/lsb_flower_rgb3.png) | LSB | 3 bit, RGB |
 | [lsb_flower_rgb4.png](ornekler/lsb_flower_rgb4.png) | LSB | 4 bit, RGB |
-| [lsb_chall-file.png](ornekler/lsb-chall-file.png) | LSB | 1 bit, B |
+| [lsb_chall-file.png](ornekler/lsb_chall-file.png) | LSB | 1 bit, B |
 | [lsb_skyline_b.png](ornekler/lsb_skyline_b.png) | LSB | 1 bit, B |
 | [lsb_stg300.png](ornekler/lsb_stg300.png) | LSB | 1 bit; R, G veya B ayrı ayrı |
-| [pvd_gri.png](ornekler/pvd_gri.png) | PVD | Gri, Zikzak; mesaj baytı boş; sınır kontrolü açık |
-| [klasik_pvd.png](ornekler/klasik_pvd.png) | PVD | Gri, Zikzak; mesaj baytı boş; sınır kontrolü kapalı |
+| [pvd_gri.png](ornekler/pvd_gri.png) | PVD | Otomatik kanal ve tarama; mesaj baytı boş; sınır kontrolü açık |
+| [klasik_pvd.png](ornekler/klasik_pvd.png) | PVD | Otomatik kanal ve tarama; mesaj baytı boş; sınır kontrolü açık |
 | [jsteg_klasik.jpg](ornekler/jsteg_klasik.jpg) | JSteg | Otomatik veya Klasik JSteg |
 | [jsteg_go.jpg](ornekler/jsteg_go.jpg) | JSteg | Otomatik veya Go JSteg |
 | [jsteg_chall.jpg](ornekler/jsteg_chall.jpg) | JSteg | Otomatik veya Go JSteg |
 | [jsteg_luke.jpg](ornekler/jsteg_luke.jpg) | JSteg | Otomatik veya Go JSteg |
+| [eof_metin.png](ornekler/eof_metin.png) | EOF | Ek ayar gerekmez |
+| [eof_extradata.png](ornekler/eof_extradata.png) | EOF | Ek ayar gerekmez; beklenen metin `foobar3` |
 
-`lsb_rgb.png`, `lsb_3bit_g.png`, `pvd_gri.png`, `jsteg_klasik.jpg` ve `jsteg_go.jpg` proje için hazırlanan deneme görselleridir. Diğer on görsel internet kaynaklarından alınmıştır; önceki dosya adları ve bağlantıları kullanım notlarında verilmiştir.
+Altı görsel proje için hazırlanmıştır: `lsb_rgb.png`, `lsb_3bit_g.png`, `pvd_gri.png`, `jsteg_klasik.jpg`, `jsteg_go.jpg` ve `eof_metin.png`.
 
-Orijinal dosyaları kullanın. Yeniden boyutlandırmak, başka biçimde kaydetmek veya ekran görüntüsünü kullanmak gizli veriyi değiştirebilir. Dosyanın yalnızca adını değiştirmek içindeki veriyi değiştirmez.
+Diğer on bir görsel internet kaynaklarından alınmıştır. Önceki adları ve kaynak bağlantıları kullanım notlarında verilmiştir.
 
-Bazı örnekler uzun veya tekrar eden metinler içerir. Program, bulduğu bayrak adaylarını sonucun üst kısmında gösterebilir. Mesaj uzunluğu doğrulanamayan çıktılar **okunabilir metin adayı** olarak belirtilir; beklenen içerikle karşılaştırılmalıdır. Çözümleyicilerde mesaj/ham veri okuma sınırı en fazla 2.000.000 bayttır.
+### EOF deneme görselini oluşturma
+
+Örnek dosya projede hazır bulunur. Yeniden oluşturmak için `app.py` dosyasının bulunduğu proje klasöründe PowerShell açıp aşağıdaki bloğu çalıştırın:
+
+```powershell
+$kapakYolu = Join-Path (Get-Location).Path "varliklar\uygulama.png"
+$hedefYolu = Join-Path (Get-Location).Path "ornekler\eof_metin.png"
+
+$kapak = [System.IO.File]::ReadAllBytes($kapakYolu)
+$mesaj = [System.Text.Encoding]::UTF8.GetBytes("Merhaba! Bu mesaj dosyanın sonuna eklendi. Türkçe: çğıöşü.")
+
+[System.IO.File]::WriteAllBytes($hedefYolu, [byte[]]($kapak + $mesaj))
+```
+
+Bu blok, uygulama logosunun bir kopyasının sonuna test metni ekleyerek `ornekler/eof_metin.png` dosyasını oluşturur.
+
+Uygulamayı masaüstü kısayolundan açın. **Görsel Seç** ile bu dosyayı seçip **EOF → EOF ile Çözümle** butonuna basın.
+
+Beklenen sonuç:
+
+```text
+Merhaba! Bu mesaj dosyanın sonuna eklendi. Türkçe: çğıöşü.
+```
+
+Mesajsız kontrol için `varliklar/uygulama.png` dosyasını aynı sekmede deneyin. Okunabilir UTF-8 metin bulunamadığı belirtilmelidir.
+
+Bağımsız internet örneği `ornekler/eof_extradata.png` dosyasını EOF sekmesinde denediğinizde beklenen metin `foobar3` olur.
+
+## Kapsam ve sonuçların yorumlanması
+
+- Dosyayı hazırlayan aracın gizleme düzeni ile çözümleyicinin desteklediği düzen eşleşmelidir. Program internetteki her görseli çözme garantisi vermez.
+- Farklı PVD çeşitleri, diğer JPEG gizleme yöntemleri, sıkıştırılmış veya şifrelenmiş içerikler ek destek gerektirebilir.
+- Uyumlu metin bulunamaması, görselde kesinlikle gizli veri olmadığı anlamına gelmez.
+- **Okunabilir metin adayı** ifadesi, mesajın tam uzunluğunun doğrulanmadığını belirtir. Yanlış ayarlarda da okunabilir parçalar çıkabilir.
+- Otomatik PVD, desteklenen ayarların sonuçlarını karşılaştırır; kesin mesaj doğrulaması değildir.
+- Görselin yalnızca adını değiştirmek içindeki veriyi değiştirmez. Yeniden boyutlandırmak, başka biçimde kaydetmek veya ekran görüntüsü almak gizli veriyi değiştirebilir.
+- Mesaj/ham veri okuma sınırı en fazla 2.000.000 bayttır.
 
 ## Kontrol edilen durumlar
 
-Windows arayüzünde LSB, PVD ve JSteg örneklerinden mesaj alınması ve masaüstü kısayoluyla arayüzün açılması denenmiştir. LSB bit/kanal seçenekleri, ters bayt bit sıralı internet örneği, PVD verisindeki okunabilir metin araması ve iki JSteg biçimi örnek dosyalarla kontrol edilmiştir.
+Örnek görsellerle LSB bit/kanal seçenekleri, ters bayt bit sırası, PVD metin araması, otomatik kanal/tarama ve iki JSteg düzeni kontrol edilmiştir.
 
-Görsel seçilmemesi, hatalı dosya, yanlış biçim ve geçersiz PVD mesaj uzunluğu durumlarında uyarı verilmesi; yeni görsel veya ayar seçildiğinde sonucun temizlenmesi ve dosya seçimi iptal edildiğinde korunması kontrol edilmiştir.
+EOF'de proje mesajı, internet örneğindeki `foobar3` metni, ek metin bulunmaması ve yanlış dosya biçimi denenmiştir.
+
+Görsel seçilmemesi, hatalı dosya, geçersiz PVD mesaj uzunluğu, sonuçların temizlenmesi ve dosya seçiminin iptali kontrol edilmiştir. PVD işlemi sırasında arayüzün yanıt vermesi ve eski işlemin yeni görselin sonucunu değiştirmemesi de denenmiştir.
+
+Windows'ta masaüstü kısayoluyla açılış, EOF örnekleri ve `klasik_pvd.png` dosyasının Otomatik/Otomatik ile Gri/Zikzak sonucunu göstermesi kontrol edilmiştir.
 
 ## Dosyalar
 
 - `app.py`: Arayüz, görsel seçimi, önizleme, yöntem ayarları ve sonuç alanı.
 - `cozumleyiciler/__init__.py`: Çözümleyici paketinin başlangıç dosyası.
 - `cozumleyiciler/lsb.py`: LSB çözümleyicisi.
-- `cozumleyiciler/pvd.py`: Klasik PVD çözümleyicisi ve okunabilir metin araması.
-- `cozumleyiciler/jsteg.py`: JPEG DCT katsayılarından klasik JSteg ve Go JSteg çözümleme.
-- `ornekler/`: 15 deneme görseli ve `gorsel_kullanim_notlari.txt`.
+- `cozumleyiciler/pvd.py`: Klasik PVD, otomatik kanal/tarama denemesi ve okunabilir metin araması.
+- `cozumleyiciler/jsteg.py`: JPEG DCT katsayılarından Klasik JSteg ve Go JSteg çözümleme.
+- `cozumleyiciler/eof.py`: PNG sonundaki ek UTF-8 metni okuma.
+- `ornekler/`: 17 deneme görseli ve `gorsel_kullanim_notlari.txt`.
 - `varliklar/uygulama.png`: Arayüz logosu.
 - `varliklar/uygulama.ico`: Windows pencere ve kısayol simgesi.
 - `requirements.txt`: Python paketleri ve sürümleri.
 - `.gitignore`: Yerel ortam ve geçici dosyalar için Git hariç tutma kuralları.
-- `README.md`: Projenin durumu, kurulumu ve kullanımı.
+- `README.md`: Proje, kurulum ve kullanım açıklamaları.
 
 ## Geliştirme aşamaları
 
 1. **Temel arayüz ve tek bit LSB:** Görsel seçme, önizleme, dosya bilgileri, temel 1 bit RGB LSB çözümleyicisi, mesaj sonuç alanı, logo, pencere simgesi ve kurulum dosyaları.
 2. **LSB geliştirmeleri ve sekmeli arayüz:** 1/2/3/4 bit ve RGB/R/G/B seçenekleri; yöntem sekmeleri. PVD ve JSteg sekmelerinin sonraki geliştirme için hazırlanması.
 3. **PVD ve JSteg desteği:** Çözümleyicilerin arayüze bağlanması, LSB mesaj düzeni uyumluluğunun genişletilmesi, PVD metin araması, örnek görseller, kullanım notları ve masaüstü kısayolu yönergesi.
-4. **Son kontroller ve sunum hazırlığı — planlanan:** Temiz proje kopyasından kurulum ve örneklerin kontrolü, belgelerin son gözden geçirilmesi ve sunumun hazırlanması.
+4. **Son aşama — EOF ve otomatik PVD:** PNG sonuna eklenmiş metni okuma, EOF sekmesi, iki EOF örneği, örnek oluşturma komutu, otomatik PVD kanal/tarama denemesi ve aday uyarıları eklendi. PVD işlemi arka plana alındı. Kurulum, kullanım notları, kaynaklar ve README güncellendi.
 
 ## Kaynaklar
 
@@ -152,4 +246,6 @@ Görsel seçilmemesi, hatalı dosya, yanlış biçim ve geçersiz PVD mesaj uzun
 - [Luke Champine Go JSteg](https://github.com/lukechampine/jsteg)
 - [jpeglib](https://pypi.org/project/jpeglib/)
 - [Stegano: LSB referans aracı](https://github.com/cedricbonhomme/Stegano)
+- [Python: Sanal ortamlar](https://docs.python.org/3.14/library/venv.html)
 - [Microsoft: Windows Script Host ile masaüstü kısayolu oluşturma](https://learn.microsoft.com/en-us/troubleshoot/windows-client/admin-development/create-desktop-shortcut-with-wsh)
+- [W3C PNG belirtimi: IEND görüntü bitişi](https://www.w3.org/TR/png/#11IEND)

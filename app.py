@@ -7,6 +7,9 @@ from PIL import Image, ImageTk
 from cozumleyiciler.lsb import lsb_mesaj_coz
 from cozumleyiciler.pvd import pvd_mesaj_coz
 from cozumleyiciler.jsteg import jsteg_mesaj_coz
+from cozumleyiciler.eof import eof_mesaj_coz
+from queue import Queue, Empty
+from threading import Thread
 
 ######## SEÇİLEN GÖRSELİN BİLGİLERİ ########
 
@@ -145,21 +148,14 @@ def pvd_cozumle():
                 "veya boş bırakın."
             )
 
-        mesaj = pvd_mesaj_coz(
-            secili_dosya_yolu,
-            kanal=pvd_kanal_secimi.get(),
-            tarama=pvd_tarama_secimi.get(),
-            mesaj_bayt_sayisi=int(uzunluk) if uzunluk else None,
-            sinir_kontrolu=bool(pvd_sinir_kontrolu.get())
-        )
+        ayarlar = {
+            "kanal": pvd_kanal_secimi.get(),
+            "tarama": pvd_tarama_secimi.get(),
+            "mesaj_bayt_sayisi": int(uzunluk) if uzunluk else None,
+            "sinir_kontrolu": bool(pvd_sinir_kontrolu.get())
+        }
 
-    except (
-        OSError,
-        ValueError,
-        Image.DecompressionBombError
-    ) as hata:
-        sonucu_goster("Çözümleme tamamlanamadı.")
-
+    except ValueError as hata:
         messagebox.showerror(
             "Çözümleme hatası",
             str(hata),
@@ -167,12 +163,63 @@ def pvd_cozumle():
         )
         return
 
-    if mesaj is None:
-        sonucu_goster(
-            "Seçilen PVD ayarlarıyla uyumlu bir UTF-8 mesaj bulunamadı."
+    dosya_yolu = secili_dosya_yolu
+    sonuclar = Queue()
+
+    pvd_cozumle_butonu.configure(
+        state="disabled",
+        text="Çözümleniyor…"
+    )
+    sonucu_goster("PVD çözümlemesi sürüyor; lütfen bekleyin.")
+
+    def arka_planda_coz():
+        try:
+            mesaj = pvd_mesaj_coz(dosya_yolu, **ayarlar)
+            sonuclar.put((mesaj, None))
+        except Exception as hata:
+            sonuclar.put((None, str(hata)))
+
+    def sonucu_kontrol_et():
+        try:
+            mesaj, hata = sonuclar.get_nowait()
+        except Empty:
+            pencere.after(100, sonucu_kontrol_et)
+            return
+
+        pvd_cozumle_butonu.configure(
+            state="normal",
+            text="PVD ile Çözümle"
         )
-    else:
-        sonucu_goster(mesaj)
+
+        if (
+            secili_dosya_yolu != dosya_yolu
+            or yontem_sekmeleri.get() != "PVD"
+            or pvd_kanal_secimi.get() != ayarlar["kanal"]
+            or pvd_tarama_secimi.get() != ayarlar["tarama"]
+            or pvd_uzunluk_girisi.get().strip() != uzunluk
+            or bool(pvd_sinir_kontrolu.get()) != ayarlar["sinir_kontrolu"]
+        ):
+            return
+
+        if hata is not None:
+            sonucu_goster("Çözümleme tamamlanamadı.")
+            messagebox.showerror(
+                "Çözümleme hatası",
+                hata,
+                parent=pencere
+            )
+
+        elif mesaj is None:
+            sonucu_goster(
+                "Denenen PVD ayarlarıyla uyumlu bir "
+                "UTF-8 mesaj bulunamadı."
+            )
+
+        else:
+            sonucu_goster(mesaj)
+
+    Thread(target=arka_planda_coz, daemon=True).start()
+    pencere.after(100, sonucu_kontrol_et)
 
 
 ######## JSTEG ÇÖZÜMLEME FONKSİYONU ########
@@ -214,6 +261,38 @@ def jsteg_cozumle():
         )
     else:
         sonucu_goster(mesaj)
+
+######## EOF ÇÖZÜMLEME FONKSİYONU ########
+
+def eof_cozumle():
+    if secili_dosya_yolu is None:
+        messagebox.showwarning(
+            "Görsel seçilmedi",
+            "Önce bir görsel seçin.",
+            parent=pencere
+        )
+        return
+
+    try:
+        mesaj = eof_mesaj_coz(secili_dosya_yolu)
+
+    except (OSError, ValueError) as hata:
+        sonucu_goster("Çözümleme tamamlanamadı.")
+
+        messagebox.showerror(
+            "Çözümleme hatası",
+            str(hata),
+            parent=pencere
+        )
+        return
+
+    if mesaj is None:
+        sonucu_goster(
+            "PNG sonunda okunabilir UTF-8 metin bulunamadı."
+        )
+    else:
+        sonucu_goster(mesaj)
+
 
 ######## ANA PENCERE ########
 
@@ -329,6 +408,7 @@ yontem_sekmeleri.pack(side="left", fill="x", expand=True)
 lsb_sekmesi = yontem_sekmeleri.add("LSB")
 pvd_sekmesi = yontem_sekmeleri.add("PVD")
 jsteg_sekmesi = yontem_sekmeleri.add("JSteg")
+eof_sekmesi = yontem_sekmeleri.add("EOF")
 yontem_sekmeleri.set("LSB")
 
 
@@ -450,9 +530,9 @@ pvd_kanal_etiketi.pack(
 
 pvd_kanal_secimi = ctk.CTkOptionMenu(
     pvd_ust_satir,
-    values=["Gri", "RGB", "R", "G", "B"],
+    values=["Otomatik", "Gri", "RGB", "R", "G", "B"],
     command=ayar_degisti,
-    width=85,
+    width=110,
     height=36,
     corner_radius=12,
     fg_color="#E6F3EF",
@@ -465,7 +545,7 @@ pvd_kanal_secimi = ctk.CTkOptionMenu(
     font=("Segoe UI", 13),
     dropdown_font=("Segoe UI", 13)
 )
-pvd_kanal_secimi.set("Gri")
+pvd_kanal_secimi.set("Otomatik")
 pvd_kanal_secimi.pack(side="left")
 
 pvd_tarama_etiketi = ctk.CTkLabel(
@@ -481,7 +561,7 @@ pvd_tarama_etiketi.pack(
 
 pvd_tarama_secimi = ctk.CTkOptionMenu(
     pvd_ust_satir,
-    values=["Zikzak", "Düz"],
+    values=["Otomatik", "Zikzak", "Düz"],
     command=ayar_degisti,
     width=100,
     height=36,
@@ -496,7 +576,7 @@ pvd_tarama_secimi = ctk.CTkOptionMenu(
     font=("Segoe UI", 13),
     dropdown_font=("Segoe UI", 13)
 )
-pvd_tarama_secimi.set("Zikzak")
+pvd_tarama_secimi.set("Otomatik")
 pvd_tarama_secimi.pack(side="left")
 
 
@@ -633,6 +713,38 @@ jsteg_bilgi_etiketi.pack(
     pady=(0, 8)
 )
 
+######## EOF SEKMESİ ########
+
+eof_cozumle_butonu = ctk.CTkButton(
+    eof_sekmesi,
+    text="EOF ile Çözümle",
+    command=eof_cozumle,
+    width=160,
+    height=36,
+    corner_radius=12,
+    fg_color="#0F766E",
+    hover_color="#115E59",
+    text_color="#FFFFFF",
+    font=("Segoe UI", 13, "bold")
+)
+eof_cozumle_butonu.pack(
+    anchor="w",
+    padx=12,
+    pady=(12, 8)
+)
+
+eof_bilgi_etiketi = ctk.CTkLabel(
+    eof_sekmesi,
+    text="PNG dosyasının sonuna eklenen metni okur.",
+    text_color="#64748B",
+    font=("Segoe UI", 12)
+)
+eof_bilgi_etiketi.pack(
+    anchor="w",
+    padx=12,
+    pady=(0, 8)
+)
+
 ######## GÖRSEL ÖNİZLEME ALANI ########
 
 onizleme_cercevesi = ctk.CTkFrame(
@@ -665,7 +777,7 @@ onizleme_alani.pack(
 
 bilgi_etiketi = ctk.CTkLabel(
     pencere,
-    text="LSB ve PVD için PNG/BMP; JSteg için JPG/JPEG seçin.",
+    text="LSB/PVD: PNG/BMP | JSteg: JPG/JPEG | EOF: PNG",
     wraplength=800,
     text_color="#475569"
 )
