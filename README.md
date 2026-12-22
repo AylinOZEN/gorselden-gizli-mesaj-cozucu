@@ -239,7 +239,7 @@ Windows'ta masaüstü kısayoluyla açılış, EOF örnekleri ve `klasik_pvd.png
 1. **Temel arayüz ve tek bit LSB:** Görsel seçme, önizleme, dosya bilgileri, temel 1 bit RGB LSB çözümleyicisi, mesaj sonuç alanı, logo, pencere simgesi ve kurulum dosyaları.
 2. **LSB geliştirmeleri ve sekmeli arayüz:** 1/2/3/4 bit ve RGB/R/G/B seçenekleri; yöntem sekmeleri. PVD ve JSteg sekmelerinin sonraki geliştirme için hazırlanması.
 3. **PVD ve JSteg desteği:** Çözümleyicilerin arayüze bağlanması, LSB mesaj düzeni uyumluluğunun genişletilmesi, PVD metin araması, örnek görseller, kullanım notları ve masaüstü kısayolu yönergesi.
-4. **Son aşama — EOF ve otomatik PVD:** PNG sonuna eklenmiş metni okuma, EOF sekmesi, iki EOF örneği, örnek oluşturma komutu, otomatik PVD kanal/tarama denemesi ve aday uyarıları eklendi. PVD işlemi arka plana alındı. Kurulum, kullanım notları, kaynaklar ve README güncellendi.
+4. **Son aşama — EOF, otomatik LSB ve PVD:** PNG sonuna eklenmiş metni okuma, EOF sekmesi ve iki EOF örneği eklendi. LSB için otomatik bit/kanal, PVD için otomatik kanal/tarama denemesi geliştirildi. Kullanılan ayarların sonuçta gösterilmesi ve aday uyarıları eklendi. LSB ve PVD işlemleri arka plana alındı. EOF örneği oluşturma komutu, kurulum, kullanım notları, kaynaklar ve README güncellendi.
 
 ## Kaynaklar
 
