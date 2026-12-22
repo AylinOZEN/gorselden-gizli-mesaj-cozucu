@@ -1,7 +1,11 @@
 ÖRNEK GÖRSELLERİN KULLANIM NOTLARI
 
-Her denemede Görsel Seç ile dosyayı açın.
+Bu dosya, projedeki 17 örnek görselin ayarlarını ve beklenen
+çıktılarını içerir.
+
+Her denemede Görsel Seç ile orijinal dosyayı açın.
 İlgili sekmeyi ve aşağıdaki ayarları seçip Çözümle butonuna basın.
+Uzun sonuçlarda sonuç alanını aşağı kaydırın.
 
 
 LSB ÖRNEKLERİ
@@ -44,14 +48,14 @@ LSB ÖRNEKLERİ
    Kanal: RGB
    Beklenen mesaj: SuperSecretMessage
 
-7) lsb-chall-file.png
+7) lsb_chall-file.png
    Sekme: LSB
    Bit sayısı: 1
    Kanal: B
    Beklenen bayrak:
    sgctf{y3ll0w-bl4ck_0h_bl4ck_4nd_y3ll0w}
 
-   Not: Sarı görseldir. Çıktı uzundur.
+   Not: Sarı görseldir. Çıktı uzun olabilir.
    Sonuç içindeki yukarıdaki bayrağı kontrol edin.
 
 8) lsb_skyline_b.png
@@ -71,34 +75,57 @@ LSB ÖRNEKLERİ
    4E34B38257200616FB75CD869B8C3CF0
 
    Not: G veya B kanalı ayrı ayrı seçildiğinde de aynı bayrak
-   çıkar. Metin tekrarlandığı için sonuç uzun olabilir.
+   bulunur. R, G veya B seçeneklerinden yalnızca birini seçin.
+   Tekrarlanan metin nedeniyle sonuç uzun olabilir.
 
 
 PVD ÖRNEKLERİ
 
+Kanalı ve taramayı bilmiyorsanız iki alanı da Otomatik bırakın.
+Program desteklenen ayarları dener ve sonuçla birlikte kullanılan
+kanalı ve taramayı gösterir. Normal mesajlar da okunur; mesajın
+bayrak biçiminde olması gerekmez.
+
+Sınır kontrolü kutusu otomatik olarak değiştirilmez.
+Özgün klasik PVD gri tonlu görüntüde zikzak gezinme kullanır.
+Düz ve renk kanalları farklı okuma düzenleri için ek seçeneklerdir.
+
 10) pvd_gri.png
     Sekme: PVD
-    Kanal: Gri
-    Tarama: Zikzak
+    Kanal: Otomatik
+    Tarama: Otomatik
     Mesaj baytı: Boş bırakın.
     Klasik sınır kontrolü: Açık, kutu işaretli.
+
+    Beklenen ayar: Gri + Zikzak
     Beklenen mesaj:
     Merhaba! Bu mesaj klasik PVD ile hazırlandı. Türkçe: çğıöşü.
 
+    Manuel denemek için Kanal: Gri, Tarama: Zikzak seçilebilir.
+
 11) klasik_pvd.png
     Sekme: PVD
-    Kanal: Gri
-    Tarama: Zikzak
+    Kanal: Otomatik
+    Tarama: Otomatik
     Mesaj baytı: Boş bırakın.
-    Klasik sınır kontrolü: Kapalı, kutu işaretsiz.
+    Klasik sınır kontrolü: Açık, kutu işaretli.
+
+    Beklenen ayar: Gri + Zikzak
     Beklenen bayrak:
     tjctf{r1p_p3wd5_t53r1s_b4d}
 
     Not: İki kişinin göründüğü 960 x 720 boyutlu siyah beyaz
     görseldir. Bayrağın dışında başka okunabilir metinler de çıkar.
 
-    Bu dosyada sınır kontrolü açıkken de bayrak bulunabilir.
-    Burada kaynak çözümle eşleşen kapalı ayar verilmiştir.
+    Kaynak çözümle eşleşen alternatif manuel ayar:
+    Kanal: Gri
+    Tarama: Zikzak
+    Mesaj baytı: Boş
+    Klasik sınır kontrolü: Kapalı
+
+    Bu dosyada sınır kontrolü açıkken de bayrak bulunur.
+    Düz taramada okunabilir Latin metin parçaları çıkabilir.
+    Bu parçalar tam mesajın veya bayrağın bulunduğunu göstermez.
 
 
 JSTEG ÖRNEKLERİ
@@ -128,6 +155,33 @@ JSTEG ÖRNEKLERİ
     flag{yeast_bit_steganography_oops_another_typo}
 
 
+EOF ÖRNEKLERİ
+
+16) eof_metin.png
+    Sekme: EOF
+    Ek ayar: Yok.
+    Beklenen mesaj:
+    Merhaba! Bu mesaj dosyanın sonuna eklendi. Türkçe: çğıöşü.
+
+    Not: Uygulama logosunun bir kopyasının PNG bitişinden sonraki
+    bölümüne UTF-8 test metni eklenerek proje için hazırlanmıştır.
+    Yeniden oluşturma komutu README.md dosyasında bulunur.
+
+    Mesajsız kontrol:
+    varliklar/uygulama.png dosyasını EOF sekmesinde deneyin.
+    Beklenen sonuç:
+    PNG sonunda okunabilir UTF-8 metin bulunamadı.
+
+17) eof_extradata.png
+    Sekme: EOF
+    Ek ayar: Yok.
+    Beklenen metin:
+    foobar3
+
+    Not: İnternetten alınan 100 x 100 boyutlu siyah görseldir.
+    Önceki adı extradata.png idi; yalnızca adı değiştirilmiştir.
+
+
 KISA NOTLAR
 
 - R: kırmızı, G: yeşil, B: mavi.
@@ -136,32 +190,46 @@ KISA NOTLAR
 - Görselin yalnızca adını değiştirmek gizli veriyi değiştirmez.
   Dosya uzantısı gerçek dosya biçimiyle uyumlu kalmalıdır.
 
-- Orijinal dosyaları kullanın. Yeniden boyutlandırmak veya
-  başka biçimde kaydetmek gizli veriyi değiştirebilir.
+- Orijinal dosyaları kullanın. Yeniden boyutlandırmak, başka
+  biçimde kaydetmek veya ekran görüntüsü almak gizli veriyi
+  değiştirebilir.
 
 - Sonuçta "okunabilir metin adayı" yazması, mesajın tam
-  uzunluğunun doğrulanmadığını belirtir.
-  Yukarıdaki beklenen içerikle karşılaştırın.
+  uzunluğunun doğrulanmadığını belirtir. Yanlış ayarlarda da
+  okunabilir parçalar çıkabilir. Beklenen içerikle karşılaştırın.
 
-- Bu ayarlar listelenen görsellere aittir.
-  Başka araçlarla hazırlanmış görsellerin gerekli ayarları
-  ve gizleme düzenleri farklı olabilir.
+- Bayrak adayları sonuçta öne çıkarılabilir. Uygulama normal
+  metinleri de okur; yalnızca bayrak bulmaya odaklı değildir.
+
+- Otomatik PVD, desteklenen kanal ve taramaları karşılaştırır.
+  Bütün PVD çeşitlerini çözme veya sonucu kesin doğrulama
+  garantisi vermez. Birden fazla aday varsa belirsizlik belirtilir.
+
+- EOF sekmesi yalnızca PNG bitişinden sonraki okunabilir UTF-8
+  metni gösterir. JPEG, ikili dosya veya arşiv çıkarma desteklenmez.
+
+- Bu ayarlar listelenen görsellere aittir. Başka araçlarla
+  hazırlanmış görsellerin gerekli ayarları ve gizleme düzenleri
+  farklı olabilir. Metin bulunamaması görselde kesinlikle gizli
+  veri olmadığı anlamına gelmez.
 
 
 GÖRSEL KAYNAKLARI
 
-Proje için hazırlanan deneme görselleri:
+Proje için hazırlanan altı deneme görseli:
 lsb_rgb.png, lsb_3bit_g.png, pvd_gri.png,
-jsteg_klasik.jpg ve jsteg_go.jpg.
+jsteg_klasik.jpg, jsteg_go.jpg ve eof_metin.png.
 
-JSteg deneme görselleri bağımsız klasik JSteg ve Go JSteg
+JSteg deneme görselleri bağımsız Klasik JSteg ve Go JSteg
 araçlarıyla hazırlanmıştır.
+
+Diğer on bir görselin kaynakları aşağıdadır.
 
 lsb_flower_rgb1.png - lsb_flower_rgb4.png ve lsb_stg300.png:
 Önceki adları: flower_rgb1.png - flower_rgb4.png, stg300.png
 https://github.com/zed-0xff/zsteg/tree/master/samples
 
-lsb-chall-file.png:
+lsb_chall-file.png:
 Önceki adı: chall-file.png
 https://github.com/matcha824/sgtech-ctf-2026/tree/main/forensics/hello-yellow
 
@@ -182,3 +250,7 @@ jsteg_luke.jpg:
 Önceki adı: luke.jpg
 NahamCon CTF 2020
 https://github.com/noob-atbash/CTF-writeups/tree/master/nahamcon-20/stego
+
+eof_extradata.png:
+Önceki adı: extradata.png
+https://github.com/zed-0xff/zsteg/blob/master/samples/extradata.png
